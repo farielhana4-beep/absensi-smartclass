@@ -1,0 +1,93 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+/**
+ * @extends Factory<User>
+ */
+class UserFactory extends Factory
+{
+    /**
+     * The current password being used by the factory.
+     */
+    protected static ?string $password;
+
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
+            'email_verified_at' => null,
+            'password' => static::$password ??= Hash::make('password'),
+            'remember_token' => Str::random(10),
+            'role' => UserRole::Student,
+            'status' => UserStatus::Pending,
+            'nis' => fake()->unique()->numerify('NIS#######'),
+            'nip' => null,
+            'class_id' => null,
+        ];
+    }
+
+    /**
+     * Indicate that the model's email address should be unverified.
+     */
+    public function unverified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+        ]);
+    }
+
+    public function superadmin(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Superadmin,
+            'status' => UserStatus::Active,
+            'nis' => null,
+            'nip' => null,
+            'class_id' => null,
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    public function teacher(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Teacher,
+            'status' => UserStatus::Pending,
+            'nis' => null,
+            'nip' => fake()->unique()->numerify('NIP#######'),
+            'class_id' => null,
+        ]);
+    }
+
+    public function student(): static
+    {
+        return $this->state(fn () => [
+            'role' => UserRole::Student,
+            'status' => UserStatus::Pending,
+            'nis' => fake()->unique()->numerify('NIS#######'),
+            'nip' => null,
+        ]);
+    }
+
+    public function active(): static
+    {
+        return $this->state(fn () => [
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ]);
+    }
+}
